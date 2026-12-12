@@ -1,0 +1,42 @@
+{
+    "name": "daepa/encdec-base",
+    "description": "Base encoding and decoding",
+    "type": "library",
+    "version": "1.0.0",
+    "minimum-stability": "stable",
+    "authors": [
+        {
+            "name": "Mustafa Talaeezadeh Khouzani",
+            "email": "m@talaeezadeg.com"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Daepa\\Base\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": { "Daepa\\Base\\Tests\\": "tests/" }
+    },
+    "require": {
+        "php": "^8.3"
+    },
+    "require-dev": {
+        "php": "^8.4",
+        "phpunit/phpunit": "^13.5",
+        "phpunit/php-code-coverage": "^14.6"
+    },
+    "scripts": {
+        "test": "phpunit",
+        "test-coverage": "XDEBUG_MODE=coverage phpunit --coverage-text --coverage-clover coverage/clover.xml --coverage-html coverage/html"
+    },
+    "archive": {
+        "exclude": [
+            "tests",
+            "phpunit.xml",
+            ".github",
+            ".gitignore",
+            ".gitattributes"
+        ]
+    }
+}

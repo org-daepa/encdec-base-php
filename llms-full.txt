@@ -1,0 +1,116 @@
+# encdec-base: full project guide
+
+## Overview
+
+`daepa/encdec-base` is a small PHP library that converts byte strings to and
+from strings over a caller-provided alphabet. Each alphabet symbol represents
+the same number of bits because the alphabet size must be a power of two.
+There are no runtime dependencies beyond PHP.
+
+This is a data representation, not encryption, hashing, or integrity
+verification. Encoded data can be decoded by anyone who knows the alphabet.
+
+## Requirements and installation
+
+The Composer package declares PHP `^8.3`. Install it with:
+
+```sh
+composer require daepa/encdec-base
+```
+
+The development test suite uses PHPUnit 13, which requires PHP 8.4 or later.
+The repository's GitHub Actions workflow runs tests on PHP 8.4.
+
+## Public API
+
+The public class is `Daepa\Base\Base`, loaded through the
+`Daepa\Base\` PSR-4 namespace.
+
+```php
+use Daepa\Base\Base;
+
+$hex = new Base('0123456789ABCDEF');
+$encoded = $hex->encode('hello');
+
+echo $encoded; // 68656C6C6F
+echo $hex->decode($encoded); // hello
+```
+
+The constructor takes:
+
+- `symbols`: a byte string whose bytes define values in order. It must contain
+  at least two unique bytes, and its length must be a power of two.
+- `padding`: optional; if supplied, it must be exactly one byte and must not be
+  present in `symbols`.
+
+The instance exposes readonly `symbols`, `padding`, and `base` properties.
+`base` is the number of bytes in the alphabet.
+
+## Byte and bit behavior
+
+- `encode(string $value): string` consumes the input as bytes and emits
+  alphabet symbols. It supports empty strings, null bytes, and arbitrary byte
+  values.
+- `decode(string $value): string` maps each input byte to its alphabet index,
+  then emits complete bytes. A symbol not in the alphabet raises
+  `InvalidArgumentException`.
+- Alphabet order is significant: the first byte represents zero, the next
+  represents one, and so on.
+- A partial final symbol is emitted by `encode()` when the input bit count
+  does not fill a whole symbol. `decode()` emits only complete bytes from its
+  input; it does not validate that leftover bits form a canonical encoding.
+- As a result, `decode()` is not a strict canonical-format validator. Use a
+  separate validation layer if an application requires canonical input.
+- Strings are byte sequences. Multi-byte UTF-8 characters are not treated as
+  single alphabet symbols.
+
+## Padding
+
+The constructor validates an optional one-byte padding marker. The public
+`encode()` and `decode()` methods do not add, remove, or interpret padding.
+`Base` contains protected `pad()` and `unpad()` helpers, but they are not part
+of the public API. Padding behavior for a protocol must be applied explicitly
+by an appropriate caller or subclass.
+
+## Errors and validation
+
+Construction raises `InvalidArgumentException` when the alphabet has fewer
+than two bytes, its size is not a power of two, it contains duplicate bytes,
+or the optional padding byte is invalid. Decoding raises
+`InvalidArgumentException` for an input byte that is not in the alphabet.
+
+Do not assume arbitrary Unicode character alphabets are supported: alphabet
+members are bytes, not Unicode code points.
+
+## Repository layout
+
+- `src/Base.php`: implementation, validation, and protected padding helpers.
+- `src/Traits/Encoder.php`: encoder method contract.
+- `src/Traits/Decoder.php`: decoder method contract.
+- `tests/BaseTest.php`: PHPUnit coverage for common bases, binary input,
+  validation, round trips, and protected padding helpers.
+- `composer.json`: package metadata and Composer test scripts.
+- `.github/workflows/tests.yml`: CI workflow running tests with coverage.
+
+## Development
+
+Install development dependencies and run tests:
+
+```sh
+composer install
+composer test
+```
+
+To run tests and produce text, Clover, and HTML coverage reports:
+
+```sh
+composer test-coverage
+```
+
+Coverage reports are generated under `coverage/`. Do not commit generated
+coverage output, PHPUnit's `.phpunit.cache/`, or `vendor/`.
+
+Before changing documented behavior, check the implementation and its tests.
+Add focused PHPUnit coverage for behavior changes, preserve the
+`Daepa\Base\` namespace and current source/test layout, and keep dependency
+changes synchronized with `composer.lock`.

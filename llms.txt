@@ -1,0 +1,30 @@
+# encdec-base
+
+> A dependency-free PHP library for encoding and decoding byte strings using a
+> caller-supplied power-of-two alphabet.
+
+## Project documentation
+
+- [README](README.md): installation, requirements, usage, and development.
+- [Contributor skills](SKILLS.md): implementation and validation guidance.
+- [Full project guide](llms-full.txt): API, byte semantics, validation, and
+  development details.
+
+## Source
+
+- [Base implementation](src/Base.php): public API and bit-level conversion.
+- [Encoder contract](src/Traits/Encoder.php): `encode(string): string`.
+- [Decoder contract](src/Traits/Decoder.php): `decode(string): string`.
+- [Tests](tests/BaseTest.php): constructor validation, common encodings,
+  binary round trips, invalid input, and padding helpers.
+
+## Key facts
+
+- Namespace: `Daepa\Base\`; public class: `Daepa\Base\Base`.
+- Runtime dependency: PHP only. Composer package: `daepa/encdec-base`.
+- The alphabet consists of unique one-byte symbols; its byte length must be a
+  power of two and at least two.
+- The library handles bytes, not Unicode code points.
+- Padding is optional and is not automatically applied or removed by
+  `encode()` or `decode()`.
+- This is encoding, not encryption or integrity verification.

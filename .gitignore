@@ -1,0 +1,5 @@
+.vscode
+.phpunit.cache
+vendor
+coverage
+composer.lock
